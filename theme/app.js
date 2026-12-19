@@ -27,7 +27,7 @@ function essay(p){
  // Preserve source order and don't remove text written beside an inline photo.
  function standalone(img){
   const block=img.closest('p')
-  return block&&block.parentNode===story&&!block.textContent.trim()&&block.querySelectorAll('img').length===1
+  return block&&(block.parentNode===story||p.layout==='magazine'&&block.parentElement.matches('.diptych,.vista,.dispatch,.closing'))&&!block.textContent.trim()&&block.querySelectorAll('img').length===1
  }
  function plate(img){
   const figure=document.createElement('figure')
@@ -39,6 +39,19 @@ function essay(p){
   figure.append(img,strip)
  }
  for(const img of images)if(standalone(img))plate(img)
+ if(p.layout==='magazine')$('.essay').classList.add('magazine')
+ for(const pair of story.querySelectorAll('.diptych')){
+  const photos=pair.querySelectorAll(':scope > figure > img')
+  if(photos.length!==2)continue
+  const [left,right]=photos
+  function sizePair(){
+   if(!left.naturalWidth||!right.naturalWidth)return
+   const ratio=(left.naturalWidth/left.naturalHeight)/(right.naturalWidth/right.naturalHeight)
+   pair.style.setProperty('--photo-ratio',ratio+'fr')
+  }
+  for(const photo of photos)if(!photo.complete)photo.addEventListener('load',sizePair,{once:true})
+  sizePair()
+ }
  const rail=$('.chapters')
  const headings=Array.from(story.querySelectorAll('h2'))
  if(headings.length>1){
@@ -52,6 +65,15 @@ function essay(p){
    rail.append(b)
    return b
   })
+  const menu=document.createElement('select')
+  menu.setAttribute('aria-label',label.textContent)
+  menu.add(new Option(label.textContent,''))
+  headings.forEach((h,i)=>menu.add(new Option(h.textContent,String(i))))
+  menu.onchange=()=>{
+   if(menu.value!=='')links[Number(menu.value)].click()
+   menu.value=''
+  }
+  rail.append(menu)
   let active=-1
   function highlight(){
    let n=0
@@ -93,7 +115,7 @@ function library(){
    img.dataset.camera=post.camera
    img.dataset.post=post.id
    img.dataset.place=post.location||post.headline
-   img.dataset.day=post.date
+   img.dataset.day=img.dataset.day||post.date
    photos.push(img)
   }
  }

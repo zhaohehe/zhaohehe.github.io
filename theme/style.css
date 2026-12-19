@@ -348,3 +348,64 @@ html[lang=en] .collection h1{font:italic 500 clamp(42px,5vw,74px)/1.1 var(--disp
  @keyframes appear{from{opacity:0}to{opacity:1}}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+/* Photo compositions stay within the shared article column. */
+.essay.magazine{--space:clamp(36px,5vw,72px);--gutter:clamp(14px,1.7vw,22px)}
+.magazine .story{counter-reset:photo;container-type:inline-size}
+.essay.magazine .story>p:first-child{margin:0;width:100%;font:450 18px/2.12 var(--serif)}
+.essay.magazine .story>div{width:100%;margin:0;max-width:none}
+.magazine .story p{font:450 clamp(16px,1.27vw,18px)/1.95 var(--serif);letter-spacing:.025em;margin:0;text-align:justify}
+.magazine .story p+p{margin-top:1em}
+.essay.magazine .story figure{margin:0;min-width:0;counter-increment:photo}
+.essay.magazine .story figure img{width:100%;height:auto;margin:0}
+.magazine .story figcaption{display:flex;justify-content:flex-start;gap:10px;margin-top:10px;font:400 13px/1.65 var(--sans);letter-spacing:.035em}
+.magazine figcaption:before{content:counter(photo,decimal-leading-zero);font:italic 15px/1.4 var(--display);color:var(--accent)}
+/* Every spread uses the same outer edges and column lines. */
+.magazine .story :is(.diptych,.vista,.dispatch,.afterword,.closing){
+ display:grid;grid-template-columns:repeat(16,minmax(0,1fr));column-gap:var(--gutter);align-items:start
+}
+.magazine .story :is(.diptych,.vista,.dispatch,.afterword,.closing)>*{min-width:0}
+.magazine .afterword blockquote{grid-column:span 6}
+/* Keep the copy on six tracks. Divide the remaining space by image aspect ratio. */
+.magazine .story .diptych{
+ --pair:minmax(0,var(--photo-ratio,2.217fr)) minmax(0,1fr);
+ grid-template-columns:calc(37.5% - .625 * var(--gutter)) var(--pair)
+}
+.magazine .diptych .column p:first-child{font-weight:600}
+.essay.magazine .story>.vista{align-items:center;margin-top:var(--space)}
+.magazine .vista figure,.magazine .dispatch p,.magazine .afterword .column{grid-column:span 10}
+.magazine .vista p{grid-column:span 6}
+.magazine .dispatch figure{grid-column:11/-1;grid-row:1/4}
+.essay.magazine .story>figure{width:100%;margin:36px 0}
+.magazine .story .afterword blockquote{margin:0;border:0;padding:0}
+.magazine .story .afterword blockquote p{font:600 clamp(24px,2.25vw,34px)/1.58 var(--serif);text-align:left;color:var(--ink);text-wrap:balance}
+.magazine .afterword blockquote:before{content:"“";display:block;font:italic 68px/.85 var(--display);height:38px;color:var(--accent)}
+.magazine .closing figure:first-child{grid-column:span 4}
+.magazine .closing .column{grid-column:span 5}
+.magazine .closing figure:last-child{grid-column:span 7}
+.essay.magazine .story>p:last-child{width:100%;margin:32px 0 0;text-align:center;text-wrap:balance}
+@container (max-width:820px){
+ .magazine .story .diptych{grid-template-columns:var(--pair);row-gap:22px}
+ .magazine .diptych .column{grid-column:1/-1;columns:2;column-gap:var(--gutter)}
+}
+@container (max-width:680px){
+ .essay.magazine .story>p:first-child{font-size:17px;line-height:1.95}
+ .essay.magazine .story>p:last-child{text-align:justify;text-wrap:pretty}
+ .magazine .diptych .column{columns:auto}
+ .magazine .story figcaption{gap:4px;font-size:12px}
+ .magazine .story figcaption:before{font-size:12px}
+ .essay.magazine .story>:is(.vista,.afterword,.dispatch,.closing){display:block}
+ .essay.magazine .story .vista figure,.magazine .story .afterword blockquote{margin-bottom:20px}
+ .essay.magazine .story .dispatch figure{margin:0 0 20px}
+ .essay.magazine .story>figure{width:100%;margin:26px auto}
+ .essay.magazine .story .closing figure:first-child{float:left;width:calc(40% - var(--gutter));margin:0 var(--gutter) 12px 0}
+ .essay.magazine .story .closing figure:last-child{clear:both;padding-top:22px;width:100%;margin:0}
+}
+
+/* The same chapter links collapse into one row on small screens. */
+.chapters select{display:none}
+@media(max-width:960px){
+ .reading .chapters:not([hidden]){display:block;position:static;margin:0 0 28px}
+ .chapters>:is(button,div:first-child){display:none}
+ .chapters select{display:block;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:var(--paper);color:var(--ink);font:15px var(--sans)}
+}

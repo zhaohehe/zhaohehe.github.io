@@ -44,7 +44,11 @@ def read_post(path):
     if heading:
         source = source[heading.end():]
     prefix = re.match(r"\d{4}-\d{2}-\d{2}", path.stem)
-    day = meta.get("date") or (prefix[0] if prefix else published(path))
+    day = str(meta.get("date") or (prefix[0] if prefix else published(path)))
+    if re.fullmatch(r"[0-9]{4}-[0-9]{2}", day):
+        date.fromisoformat(day + "-01")  # Validate the month without assigning a day.
+    else:
+        day = date.fromisoformat(day).isoformat()
     title = meta.get("title") or (heading[1] if heading else re.sub(r"^\d{4}-\d\d-\d\d[-_ ]*", "", path.stem) or path.stem)
     source, _, translation = source.partition("<!-- en -->")
     def convert(text):
@@ -57,7 +61,7 @@ def read_post(path):
     index = Index()
     index.feed(html)
     plain = " ".join(index.words).strip()
-    return dict(en=english, camera=meta.get("camera",""), id=quote(path.stem), date=date.fromisoformat(str(day)).isoformat(),
+    return dict(en=english, layout=meta.get("layout",""), camera=meta.get("camera",""), id=quote(path.stem), date=day,
                 title=str(title), tag=str(meta.get("category") or "摄影"),
                 img=meta.get("cover") or next(iter(index.images), "lake.svg"),
                 location=meta.get("location",""), headline=meta.get("headline",title), excerpt=meta.get("excerpt",""), tags=meta.get("tags",[]), body=plain, html=html, count=len(index.images))
