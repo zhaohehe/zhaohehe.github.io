@@ -21,3 +21,6 @@ photos-inbox/
 
 # macOS
 .DS_Store
+
+/dist/
+__pycache__/

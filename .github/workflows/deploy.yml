@@ -51,6 +51,16 @@ jobs:
           HUGO_ENVIRONMENT: production
         run: hugo --minify --gc --baseURL "${{ steps.pages.outputs.base_url }}/"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: 构建摄影手记并保留 Hugo 的旧链接和订阅
+        run: |
+          python -m pip install -r requirements.txt
+          python build.py
+          cp -R dist/. public/
+
       - name: 打包
         uses: actions/upload-pages-artifact@v3
         with:

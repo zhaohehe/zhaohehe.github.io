@@ -1,4 +1,20 @@
-# zhaohehe
+# zhaohehe · 摄影手记
+
+日常更新只需在 `posts/` 下放一篇 Markdown，提交到 main 后由 GitHub Actions 自动发布。参考 [济州岛示例](posts/jeju-20260916.md)。首张图作为默认封面，正文图片会自动进入摄影墙。用 Cloudflare 公开图片直链即可。
+
+```markdown
+# 清晨的海
+
+天刚亮，远处的灯还没熄。
+
+![防波堤](https://example.com/sea.webp)
+```
+
+文件名就是固定链接，推荐 `YYYY-MM-DD-slug.md`。可在开头用 YAML 指定 date、location、camera、cover、headline 和 excerpt。英文正文可选，放在 `<!-- en -->` 后。站点信息在 `site.yml`。本地安装 requirements.txt 后运行 `python3 build.py`，打开 dist/index.html。
+
+旧站的相册详情、标签和订阅仍由 Hugo 从 content/ 生成。新文章只写入 posts/ 时不会进入旧版 RSS。以下为原有工具的使用说明。
+
+## Hugo 旧站
 
 杂志编排风格的照片博客。**仓库里只放文字，照片全部放在 Cloudflare R2 上**，
 用 Hugo + [Blank Magazine](https://github.com/codesign2020/blank-magazine) 主题生成，
