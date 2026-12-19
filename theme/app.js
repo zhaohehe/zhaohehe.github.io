@@ -33,10 +33,8 @@ function essay(p){
   const figure=document.createElement('figure')
   const strip=document.createElement('figcaption')
   const label=document.createElement('span')
-  const details=document.createElement('span')
   label.textContent=img.title||img.alt
-  details.textContent=img.dataset.exif||''
-  strip.append(label,details)
+  strip.append(label)
   img.closest('p').replaceWith(figure)
   figure.append(img,strip)
  }
@@ -65,12 +63,18 @@ function essay(p){
   window.onscroll=highlight
   highlight()
  }else rail.hidden=true
- if(p.camera){
-  const note=document.createElement('div')
-  note.className='equipment'
-  note.textContent=p.camera
-  rail.append(note)
+ const i=entries.indexOf(p)
+ const neighbours=[[entries[i+1],tr('上一篇','Previous story')],[entries[i-1],tr('下一篇','Next story')]]
+ const more=document.createElement('section')
+ more.className='related'
+ for(const [post,direction] of neighbours){
+  if(!post)continue
+  const link=document.createElement('a')
+  link.href='#post/'+post.id
+  link.innerHTML='<img loading="lazy" alt="" src="'+esc(post.img)+'"><div><small>'+direction+'</small><h3>'+esc(post.headline)+'</h3></div>'
+  more.append(link)
  }
+ if(more.childElementCount) $('.colophon').before(more)
  $('#top').onclick=()=>scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
  gallery(images,p.camera)
 }
@@ -88,6 +92,8 @@ function library(){
   for(const img of tmp.content.querySelectorAll('img')){
    img.dataset.camera=post.camera
    img.dataset.post=post.id
+   img.dataset.place=post.location||post.headline
+   img.dataset.day=post.date
    photos.push(img)
   }
  }
@@ -95,15 +101,23 @@ function library(){
 }
 function wall(){
  const photos=library()
- main.innerHTML='<div class="bar"><h1>'+tr('摄影墙','Photographs')+'</h1><button id="shuffle">'+tr('随机漫游','Shuffle')+'</button></div><div class="wall"></div>'
+ const heading=tr('摄影墙','Photographs')
+ main.innerHTML='<section class="collection"><div class="bar"><h1>'+heading+'</h1><button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h2c5 0 8 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3-1 5-4m4-5c2-3 3-3 5-3h2m-3-3 3 3-3 3"/></svg>'+tr('随机漫游','Shuffle')+'</button></div><div class="wall"></div></section>'
  if(!photos.length){$('#shuffle').hidden=true;return}
- photos.forEach(img=>{
-  const figure=document.createElement('figure'),link=document.createElement('a')
-  link.href='#post/'+img.dataset.post
-  link.textContent=img.title||img.alt||tr('阅读手记','Read journal')
-  figure.append(img,link)
-  $('.wall').append(figure)
- })
+ for(let n=0;n<photos.length;n+=3){
+  const group=document.createElement('div')
+  group.className='spread'
+  const batch=photos.slice(n,n+3)
+  for(const img of batch){
+   const figure=document.createElement('figure'),link=document.createElement('a')
+   link.href='#post/'+img.dataset.post
+   link.innerHTML='<span>'+esc(img.dataset.place)+'</span><time>'+img.dataset.day.replaceAll('-','.')+'</time>'
+   link.setAttribute('aria-label',tr('阅读手记','Read journal')+' · '+img.dataset.place+' · '+img.dataset.day)
+   figure.append(img,link)
+   group.append(figure)
+  }
+  $('.wall').append(group)
+ }
  gallery(photos)
  $('#shuffle').onclick=()=>{
   const groups=[...new Set(photos.map(img=>img.dataset.post))]
@@ -388,7 +402,7 @@ function gallery(collection,camera){
    caption.textContent=img.title
    img.after(caption)
   }
-  img.loading='lazy'
+  img.loading=img.closest('.wall')&&i<3?'eager':'lazy'
   img.tabIndex=0
   img.setAttribute('role','button')
   img.setAttribute('aria-label',tr('查看大图 ','View ')+(img.alt||i+1))
