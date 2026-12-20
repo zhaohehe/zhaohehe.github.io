@@ -40,6 +40,7 @@ function essay(p){
  }
  for(const img of images)if(standalone(img))plate(img)
  if(p.layout==='magazine')$('.essay').classList.add('magazine')
+ if(p.layout==='single')$('.essay').classList.add('single')
  for(const pair of story.querySelectorAll('.diptych')){
   const photos=pair.querySelectorAll(':scope > figure > img')
   if(photos.length!==2)continue

@@ -409,3 +409,18 @@ html[lang=en] .collection h1{font:italic 500 clamp(42px,5vw,74px)/1.1 var(--disp
  .chapters>:is(button,div:first-child){display:none}
  .chapters select{display:block;width:100%;padding:10px 0;border:0;border-bottom:1px solid var(--hair);border-radius:0;background:var(--paper);color:var(--ink);font:15px var(--sans)}
 }
+
+/* Single-column journal. The chapter rail remains outside the photo column. */
+.essay.single .story{max-width:780px;--text:100%}
+.essay.single .story>figure{width:100%;margin:clamp(38px,4vw,60px) 0 18px}
+.essay.single .story>h2+figure{margin-top:22px}
+.essay.single .story>figure img{width:100%;height:auto;margin:0}
+.essay.single .story figcaption{margin-top:10px;line-height:1.6}
+.essay.single .story>p{margin:0 0 1.05em;text-align:justify;text-wrap:pretty}
+.essay.single .story>p:last-child{margin-bottom:0}
+@media(max-width:960px){
+ .essay.single .story,.essay.single .chapters{margin-inline:auto;max-width:780px}
+}
+@media(max-width:740px){
+ .essay.single .story>figure{margin:34px 0 14px}
+}
